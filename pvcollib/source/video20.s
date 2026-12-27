@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -46,10 +46,5 @@ default_vdpreg:
 	ld      a,#2
 	ld      hl,#0x1800
 	call    0x1FB8
-	pop     iy
 	pop     ix
-	pop     hl
-	pop     de
-	pop     bc
-	pop     af
 	ret

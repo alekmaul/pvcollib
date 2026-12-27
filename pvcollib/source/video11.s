@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -39,43 +39,37 @@
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _vdp_putvram:
-    exx
-    pop     hl
-    exx
+    pop     af
     pop     de
     pop     hl
     pop     bc
     push    bc
     push    hl
     push    de
-    exx
-    push    hl
-    exx
+    push    af
     ; - Patch to fix a curious bug -
     ld      a,c
     or	a
-    jp	z,0x1fdf
+    jr	z,vpv1
     inc	b
+vpv1:
     ; - End Patch -
     jp	0x1fdf
 	
 _vdp_getvram:
-    exx
-    pop     hl
-    exx
+    pop     af
     pop     de
     pop     hl
     pop     bc
     push    bc
     push    hl
     push    de
-    exx
-    push    hl 
-    exx
+    push    af
     ; - Patch to fix a curious bug -
     ld      a,c
     or	a
-    jp	z,0x1fe2
+    jr	z,vgv1
     inc	b
+vgv1:
     ; - End Patch -
     jp	0x1fe2	

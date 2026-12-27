@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -38,29 +38,24 @@
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _vdp_putvram_repeat:
-	exx
-	pop     hl
-	pop     de
-
-	di
-                                        ; call	vdpwrite
-	ld	a,e								; VRAM address setup
-	out	(0xbf),a
-	ld	a,d
-	or	#0x40
-	out	(0xbf),a                        ; end call
-	
-	
-	exx
+	pop     af
+	pop     bc								; bc = VRAM address
 	pop     hl
 	pop     de
 	push	de
 	push    hl
-	exx
-	push    de
-	push    hl
-	exx
-    ld      c,#0xbe                     ; (1d47h) = 0beh
+	push	bc
+	push	af
+
+	di
+                                        ; call	vdpwrite
+	ld	a,c									; VRAM address setup
+	out	(0xbf),a
+	ld	a,b
+	or	#0x40
+	out	(0xbf),a                        ; end call
+	
+	ld      c,#0xbe                     ; (1d47h) = 0beh
 $1:
 	ld      b,e
 	push    hl

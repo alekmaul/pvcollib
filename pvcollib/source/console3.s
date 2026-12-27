@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -27,6 +27,7 @@
 
 	; global from this module
 	.globl _sys_strlen
+	.globl strlen_hl
 
 	.area   _CODE
 
@@ -38,14 +39,15 @@
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _sys_strlen:
-	pop	hl
 	pop	de
-	push	de
+	pop	hl
 	push	hl
-	ld	hl,#0x0000
-$1:		ld	a,(de)
-	or	a
-	ret	z
-	inc	hl
-	inc	de
-	jr	$1
+	push	de
+strlen_hl:									; HL = text, returns HL = length (BC, A, F clobbered)
+	xor	a									; A = 0 (terminator), carry cleared
+	ld	b,a
+	ld	c,a
+	cpir									; BC = -(len+1), cpir keeps carry
+	ld	hl,#0xffff
+	sbc	hl,bc								; HL = len
+	ret

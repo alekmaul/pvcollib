@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -43,25 +43,18 @@
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _pad_disablespin:
-	push af
 	di
 	xor a
 	ld (_spinner_enabled),a
-	pop af
 	ret
 	
 _pad_enablespin:
-	push af
-	ei
-	or #255
+	ld a,#255
 	ld (_spinner_enabled),a
-	pop af
+	ei
 	ret
 
 _pad_resetspin:
-	push af
-	xor	a
-	ld (_spinner_1),a
-	ld (_spinner_2),a
-	pop af
+	ld hl,#0								; _spinner_2 = _spinner_1 + 1
+	ld (_spinner_1),hl
 	ret

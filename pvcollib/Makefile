@@ -6,7 +6,7 @@ export TOPDIR := $(CURDIR)
 
 # create version number which will be used everywhere
 export PVCOLLIB_MAJOR	:= 1
-export PVCOLLIB_MINOR	:= 6
+export PVCOLLIB_MINOR	:= 7
 export PVCOLLIB_PATCH	:= 0
 export PVCOLLIB_VERSION := $(PVCOLLIB_MAJOR).$(PVCOLLIB_MINOR).$(PVCOLLIB_PATCH)
 

@@ -78,28 +78,14 @@ lb_yp:
     srl     a
     ld      c,a                 ; error = major/2
     exx
-    jp      lb_xloop
-lb_ysetup:
-    ld      a,d                 ; swap : D' = dy (major), E' = dx (minor)
-    ld      d,e
-    ld      e,a
-    ld      b,d
-    inc     b
-    ld      a,d
-    srl     a
-    ld      c,a
-    exx
-    jp      lb_yloop
  
 ; ---- major X axis : x always advances, y advances sometimes ----
 lb_xloop:
     ; ---- turn on pixel (D=x, E=y) : VRAM read-modify-write ----
-    ld      a,e                 ; low address = (x & 0xF8) | (y & 7)
+    ld      a,d                 ; low address = (x & 0xF8) | (y & 7)
+    xor     e
     and     #0x07
-    ld      c,a
-    ld      a,d
-    and     #0xF8
-    or      c
+    xor     d
     ld      c,a                 ; C = low byte of VRAM address
     ld      a,e                 ; high address = y >> 3
     rrca
@@ -161,15 +147,24 @@ lb_xw:
     ld      d,a
     jp      lb_xloop
  
+lb_ysetup:
+    ld      a,d                 ; swap : D' = dy (major), E' = dx (minor)
+    ld      d,e
+    ld      e,a
+    ld      b,d
+    inc     b
+    ld      a,d
+    srl     a
+    ld      c,a
+    exx
+ 
 ; ---- major Y axis : y always advances, x advances sometimes ----
 lb_yloop:
     ; ---- turn on pixel (D=x, E=y) : VRAM read-modify-write ----
-    ld      a,e                 ; low address = (x & 0xF8) | (y & 7)
+    ld      a,d                 ; low address = (x & 0xF8) | (y & 7)
+    xor     e
     and     #0x07
-    ld      c,a
-    ld      a,d
-    and     #0xF8
-    or      c
+    xor     d
     ld      c,a                 ; C = low byte of VRAM address
     ld      a,e                 ; high address = y >> 3
     rrca

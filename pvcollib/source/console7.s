@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2021
+;	Copyright (C) 2021-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -40,19 +40,17 @@ _sys_sgmok::
 ;---------------------------------------------------------------------------------
 ; Here begin routines that can't be call from programs
 ;---------------------------------------------------------------------------------
-_AY8910TESTWR::
-    .db 0x00,0x00,0x00,0x00,0x00,0x00,0x0A,0x38,0x00,0x00,0x00,0x00,0x00,0x00
-_AY8910TESTRD::
-    .db 0xFF,0x0F,0xFF,0x0F,0xFF,0x0F,0x1F,0x3F,0x1F,0x1F,0x1F,0xFF,0x0F,0x0F
+; AY-3-8910 test table, for each of the 14 registers : AND mask, expected value
+_AY8910TEST::
+    .db 0xFF,0x00,0x0F,0x00,0xFF,0x00,0x0F,0x00,0xFF,0x00,0x0F,0x00,0x1F,0x0A
+    .db 0x3F,0x38,0x1F,0x00,0x1F,0x00,0x1F,0x00,0xFF,0x00,0x0F,0x00,0x0F,0x00
 	
 ;---------------------------------------------------------------------------------
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _sys_sgminit:
-	push	af
-	
-    ld		hl,#_sys_sgmok              ; currently no SGM available
-	ld		(hl), #0x00
+	xor		a
+	ld		(_sys_sgmok),a              ; currently no SGM available
 
     ld      hl, #0x2000                 ; we are going 1st to check if we have an Adam computer 
     ld      bc, #0x4022                 ; So we test 64 bytes in ram memory at $2000
@@ -71,51 +69,16 @@ _ssgad2:
     inc     h
     inc     c
     djnz    _ssgad2
-    jr _ssgad5                          ; it is an Adam computer, don't activate SGM RAM
 
-_ssgnr2:
-    ex      af, af'                     
-    ld      a, #0x01
-    out     (0x53), a                   ; activate ram write #1 in port $53
-    nop                                 ; do a pause
-    nop
-    
-    ld      hl, #0x2000                 ; write again memory from $2000-$7fff for 24k ram
-_ssgad3:
-    ld      a, l
-    add     a, h
-    cpl
-    ld      (hl), a
-    inc     hl
-    ld      a, h
-    cp      #0x80                       ; are we at the end of additional ram ?
-    jr      nz, _ssgad3
-
-    ld      hl, #0x2000                 ; and again, we test
-_ssgad4:
-    ld      a, l
-    add     a, h
-    cpl
-    cp      (hl)                        ; is RAM ok ?
-    jr      nz, _ssqad99                ; nope, no SGM available, go out
-    inc     hl
-    ld      a, h
-    cp      #0x80                       ; are we at the end of additional ram ?
-    jr      nz, _ssgad4
-    
-    ld		hl,#_sys_sgmok              ; It is ColecoVision system with  SGM available
-	ld		(hl), #0x01
-    jr      _ssqad99
-
-_ssgad5:
-    ld      hl, #_AY8910TESTWR          ; now we are going to check AY to know if it is a SGM for Adam computer
+                                        ; it is an Adam computer, don't activate SGM RAM
+    ld      hl, #_AY8910TEST            ; now we are going to check AY to know if it is a SGM for Adam computer
     ld      bc, #0x0E00
-    push    hl
 _ssgad6:
     ld      a, c
     out     (0x50), a                   ; write 0 to control port
     push    ix                          ; do a small pause
     pop     ix
+    inc     hl
     ld      a, (hl)
     out     (0x51), a                   ; write value to data port
     push    ix                          ; do a small pause
@@ -124,8 +87,7 @@ _ssgad6:
     inc     c
     djnz    _ssgad6
 
-    pop     hl
-    ld      de, #_AY8910TESTRD          ; now we test if it is ok
+    ld      hl, #_AY8910TEST            ; now we test if it is ok
     ld      bc, #0x0E00
 _ssgad7:
     ld      a, c
@@ -135,19 +97,49 @@ _ssgad7:
     in      a, (0x52)                   ; read value from data port
     push    ix                          ; do a small pause
     pop     ix
-    ex      de, hl
     and     (hl)                        ; normaly it does nothing as it is same value
-    ex      de, hl
+    inc     hl
     cp      (hl)                        ; is it ok, really same value ?
     jr      nz, _ssqad99                ; nope, no SGM connected
-    inc     de
     inc     hl
     inc     c
     djnz    _ssgad7
     
-    ld		hl,#_sys_sgmok              ; It is Adam system with  SGM available
-	ld		(hl), #0x01
+_ssgok:
+    ld		hl,#_sys_sgmok              ; SGM available (Adam system or ColecoVision system)
+	ld		(hl),#0x01
 
 _ssqad99:
-    pop		af
 	ret
+
+_ssgnr2:
+    ld      a, #0x01
+    out     (0x53), a                   ; activate ram write #1 in port $53
+    nop                                 ; do a pause
+    nop
+    
+    ld      hl, #0x2000                 ; write again memory from $2000-$7fff for 24k ram
+_ssgad3:
+    ld      a, h
+    cpl
+_ssgad3a:
+    ld      (hl), a                     ; value = not (h + l)
+    dec     a
+    inc     l
+    jr      nz, _ssgad3a
+    inc     h
+    jp      p, _ssgad3                  ; are we at the end of additional ram ?
+
+    ld      hl, #0x2000                 ; and again, we test
+_ssgad4:
+    ld      a, h
+    cpl
+_ssgad4a:
+    cp      (hl)                        ; is RAM ok ?
+    jr      nz, _ssqad99                ; nope, no SGM available, go out
+    dec     a
+    inc     l
+    jr      nz, _ssgad4a
+    inc     h
+    jp      p, _ssgad4                  ; are we at the end of additional ram ?
+    jr      _ssgok

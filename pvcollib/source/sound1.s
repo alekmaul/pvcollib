@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -46,29 +46,24 @@ _snd_stopplay:
     push    de
     push    bc
 
-    ld      a,e   ; a = song#
-
-    ld      b,a   ; b = song#
-    ld      hl,#_snd_table-2   			; calcul the right sound slot
-    ld      de,#0x0004
-sstp1:
-    add	hl,de
-    djnz	sstp1
-
-    ld      b,a   ; b = song#
+    ld      c,e   						; c = song#
+    ld      l,e
+    ld      h,#0
+    add     hl,hl
+    add     hl,hl
+    ld      de,#_snd_table-2   			; calcul the right sound slot
+    add     hl,de
 
     ld      e,(hl)           			; get the sound slot addr.
     inc	hl
     ld      d,(hl)
-    ex      de,hl
 
-    ld      a,(hl)           			; get the song# currently in the sound slot
+    ld      a,(de)           			; get the song# currently in the sound slot
     and     #0x3f
 
-    cp	b                				; compare with the song# we are looking for
-    jr	nz,sstp2            			; if not the same song# -> do nothing
+    cp	c                				; compare with the song# we are looking for
+    ret	nz            					; if not the same song# -> do nothing
 
-    ld      (hl),#0xff
-sstp2:
+    ld      a,#0xff
+    ld      (de),a
     ret
-    

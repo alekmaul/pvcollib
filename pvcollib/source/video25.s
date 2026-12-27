@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -76,7 +76,4 @@ _vdp_f18asetmode1:
 	ld      bc,#0x0b9c       	  		; vdp_out(11,0x9C); set colour table2 to 0x2700
 	call    0x1FD9
   
-	call 	_vdp_enablenmi
-	
-	ret
-	
+	jp 	_vdp_enablenmi

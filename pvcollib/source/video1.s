@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -25,7 +25,6 @@
 	.module pvclvideo1
 	
 	; global from external entries / code
-	.globl vdpwrite
     
 	; global from this module
 	.globl _vdp_dan12vram
@@ -86,8 +85,8 @@ dan1_eliasgamma_value_loop:
 	
 dan1_eliasgamma_value:
 	djnz		dan1_eliasgamma_value_loop
-	push	de
-	pop		bc							; BC = LENGTH
+	ld		b,d
+	ld		c,e							; BC = LENGTH
 	
 ; Get Offset value
 	ld		d, #0x00					; Reset Offset to #0x0000

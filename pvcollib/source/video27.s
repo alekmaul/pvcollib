@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -46,20 +46,15 @@ _vdp_f18asetscrollx:
 
 	ld		a,l							; get layer
 	cp		#2
+	ld		c,#0x99						; write to reg 0x19
 	jr		z,scxt2						; layer 2 selected
 	
 	ld		a, h						; VTO0	VTO1	VTO2	VTO3	VTO4	VPO0	VPO1	VPO2
-	out		(0xBF),a
-	ld		a, #0x9b					; 10011100	write to reg 0x1B
-	out		(0xBF),a
-
-	ret
-	
+	ld		c,#0x9b						; 10011100	write to reg 0x1B
 scxt2:
-	ld		a, l						; VTO0	VTO1	VTO2	VTO3	VTO4	VPO0	VPO1	VPO2
 	out		(0xBF),a
-	ld		a, #0x99					; 10011100	write to reg 0x19
+	ld		a,c
+	nop
 	out		(0xBF),a
 
 	ret
-	

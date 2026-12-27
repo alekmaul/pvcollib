@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -38,22 +38,16 @@
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _vdp_getarea:
-	exx
-	pop	hl
-	exx
+	pop	af
 	pop	hl
 	pop	de
 	pop	bc
 	push	bc
 	push	de
 	push	hl
-	exx
-	push	hl
-	exx
+	push	af
 	push	ix
-	push	iy
 	call	0x0898
-	pop	iy
 	pop	ix
 	ret
 	

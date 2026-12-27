@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -38,17 +38,13 @@
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _sys_memcpyb:
-	pop     bc
-	exx
+	pop     af
 	pop     de
 	pop     hl
 	pop     bc
 	push    bc
 	push    hl
 	push    de
-	exx
-	push    bc
-	exx
+	push    af
 	ldir
-	ret	
-
+	ret

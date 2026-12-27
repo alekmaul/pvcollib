@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -29,82 +29,7 @@
 	.globl _sys_random
 	.globl _sys_randbyte
 
-    .area _DATA
-string_data:
-.ds    6
-	
 	.area   _CODE
-
-;---------------------------------------------------------------------------------
-; Here begin routines that can't be call from programs
-;---------------------------------------------------------------------------------
-count_sub:
-    xor     a
-_scsp2:
-    sbc     hl,bc
-    inc     a
-    jr      nc,_scsp2
-    dec     a
-    add     hl,bc
-    ret
-	
-absdiff_max_min:								; HL = B, DE = A
-	push	hl
-	pop	bc
-	sbc	hl,de
-	jr	nc,amm1									; if B<A then swap HL=A-B, else HL=B-A
-	push	bc
-	pop	hl
-	ex	de,hl
-	sbc	hl,de
-amm1:
-	ret
-
-rnd1:
-	ld	bc,#0xffff								; to build AND_MASK in BC
-	ld	a,h
-	or  a
-	jr	nz,rnd3
-	ld	b,a
-	ld	a,l
-	jp	rnd3
-rnd2:
-	srl	b
-	rr	c
-rnd3:
-	or	a
-	rla
-	jr	nc,rnd2									; HL = MAX-MIN, DE = MIN, BC = AND_MASK
-	
-	push	de
-	ex	de,hl									; DE = MAX-MIN, BC = AND_MASK, MIN saved in stack
-rnd4:
-	push	de									; save MAX-MIN in stack
-	push	bc									; save AND_MASK in stack
-		
-	call	_sys_random   						; Coleco Random Function
-		
-	pop	bc										; get back AND_MASK from stack
-	pop	de										; get back MAX-MIN from stack
-
-	ld	a,h										; apply AND_MASK
-	and	b
-	ld	h,a
-	ld	a,l
-	and	c
-	ld	l,a
-
-	or	a
-	push	de
-	ex	de,hl
-	sbc	hl,de
-	ex	de,hl
-	pop	de
-	jr	c,rnd4									; if random number > MAX-MIN then retry
-
-	pop	de
-	add	hl,de									; HL = random_number between [MIN,MAX]
-	ret
 
 ;---------------------------------------------------------------------------------
 ; Here begin routines that can be call from programs
@@ -120,12 +45,34 @@ _sys_randbyte:
 	pop	hl
 	pop	de
 	push	de
-	push	hl
-		
-	ld	l,d
-	xor	a
-	ld	h,a
-	ld	d,a										; HL = B, DE = A
-	call	absdiff_max_min
-	jp	rnd1									; continue in rnd function and RET
-
+	push	hl									; E = A, D = B
+	ld	a,d
+	sub	e
+	jr	nc,rnd1								; B>=A : D = B-A, E = MIN
+	ld	a,e									; B<A : D = A-B-1 (carry set), E = MIN = B
+	sbc	a,d
+	ld	e,d
+rnd1:
+	ld	d,a									; D = MAX-MIN, E = MIN
+	ld	c,#0xff								; build AND_MASK in C
+rnd2:
+	add	a,a
+	jr	c,rnd3
+	srl	c
+	jr	nz,rnd2
+rnd3:
+	push	de
+	push	bc
+	call	_sys_random   						; Coleco Random Function
+	pop	bc
+	pop	de
+	ld	a,l									; apply AND_MASK
+	and	c
+	ld	l,a
+	ld	a,d
+	sub	l
+	jr	c,rnd3								; if random number > MAX-MIN then retry
+	ld	a,l
+	add	a,e									; L = random_number between [MIN,MAX]
+	ld	l,a
+	ret

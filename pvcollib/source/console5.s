@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2020
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -40,23 +40,21 @@
 ;---------------------------------------------------------------------------------
 _sys_choice_keypad1:
 	pop	af
-	pop de
-	push de
-	push af
-choice:
+	pop	de
+	push	de
+	push	af
 	ld	hl,#_keypad_1
+choice:
 	ld	c,(hl)
 	ld	a,d
-	sub	a,c
-	jr	c,	choice
+	cp	c
+	jr	c,choice
 	ld	a,c
-	sub a,e
-	jr	c,	choice
+	cp	e
+	jr	c,choice
 endchoice:
-	ld	hl,#_keypad_1
 	ld	a,(hl)
-	sub	a,#15	                ; PAD_KEYNONE
-	jr	c, endchoice
+	cp	#15	                ; PAD_KEYNONE
+	jr	c,endchoice
 	ld	l,c
 	ret
-

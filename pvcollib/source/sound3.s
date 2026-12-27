@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -46,25 +46,19 @@ _snd_isplaying:
     push    de
     push    bc
 
-    ld      a,e   						; a = song#
-
-    ld      b,a   						; b = song#
-    ld      hl,#_snd_table-2   			; calcul the right sound slot
-    ld      de,#0x0004
-ssip1:
-    add	hl,de
-    djnz	ssip1
-
-    ld      b,a   						; b = song#
+    ld      l,e   						; l = song#
+    ld      h,#0
+    add     hl,hl
+    add     hl,hl
+    ld      de,#_snd_table-2   			; calcul the right sound slot
+    add     hl,de
 
     ld      e,(hl)           			; get the sound slot addr.
     inc	hl
     ld      d,(hl)
-    ex      de,hl
 
-    ld      a,(hl)           			; get the song# currently in the sound slot
-    xor     #0xff						; 0 -> no more sound
+    ld      a,(de)           			; get the song# currently in the sound slot
+    cpl									; 0 -> no more sound
 
     ld			l,a					    ; return value
     ret
-	

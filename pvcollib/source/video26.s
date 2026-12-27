@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -46,20 +46,15 @@ _vdp_f18asetscrolly:
 
 	ld		a,l							; get layer
 	cp		#2
+	ld		c,#0x9a						; write to reg 0x1A
 	jr		z,scyt2						; layer 2 selected
 	
 	ld		a, h						; VTO0	VTO1	VTO2	VTO3	VTO4	VPO0	VPO1	VPO2
-	out		(0xBF),a
-	ld		a, #0x9c					; 10011100	write to reg 0x1C
-	out		(0xBF),a
-
-	ret
-	
+	ld		c,#0x9c						; 10011100	write to reg 0x1C
 scyt2:
-	ld		a, l						; VTO0	VTO1	VTO2	VTO3	VTO4	VPO0	VPO1	VPO2
 	out		(0xBF),a
-	ld		a, #0x9a					; 10011100	write to reg 0x1A
+	ld		a,c
+	nop
 	out		(0xBF),a
 
 	ret
-	

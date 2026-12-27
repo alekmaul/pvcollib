@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -31,7 +31,7 @@
 	; global from this module
 	.globl _sys_pause_delay
 
-	.area   _CODE
+	.area  _CODE
 
 ;---------------------------------------------------------------------------------
 ; Here begin routines that can't be call from programs
@@ -42,30 +42,23 @@ _sys_pause_delay:
 	push	de
 	push	af
 	ld	a,(0x73c4)
-	push	af									; keep vdp_reg #1 in stack
-	or	#0x20
 	ld	c,a
 	ld	b,#1
+	push	bc									; keep vdp_reg #1 in stack
+	or	#0x20
+	ld	c,a
 	call	0x1fd9								; enable nmi to update joypad_1 and joypad_2
-	push	de
+	ld	hl,#_joypad_2
 csp1:
 	ld	a,(_joypad_1)
-	ld	h,a
-	ld	a,(_joypad_2)
-	or	h
+	or	(hl)
 	and	#0xf0
 	jr	nz,csp2
 	halt				                        ; Wait one refresh
-	pop	de  
 	dec	de				                        ; decrease counter
-	push	de
 	ld	a,e
 	or	d
-	jr	nz, csp1		                        ; if time is up -> goto end
+	jr	nz,csp1		                        ; if time is up -> goto end
 csp2:
-	pop	de
-	pop	af
-	ld	c,a
-	ld	b,#1
+	pop	bc
 	jp	0x1fd9									; set back the vdp_reg #1 value
-    

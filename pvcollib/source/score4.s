@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -25,7 +25,7 @@
 	
 
 	; global from external entries / code
-	.globl _sys_utoa
+	.globl utoa_hlde
 
 	; global from this module
 	.globl _sys_scostr
@@ -61,37 +61,23 @@ _sys_scostr:
 	inc hl
 	
 	push hl
-	
-	ld bc,#sco_data+4
-	
-	push bc
-	push de
-	call _sys_utoa
-	pop bc
-	pop bc
-	
+	ex de,hl								; hl = low word
+	ld de,#sco_data+4
+	call utoa_hlde
 	pop hl
 
 	ld e,(hl)
 	inc hl
 	ld d,(hl)
+	ex de,hl								; hl = high word
+	ld de,#sco_data
+	call utoa_hlde
 	
-	ld bc,#sco_data
-	
-	push bc
-	push de
-	call _sys_utoa
-	pop bc
-	pop bc
-	
-	xor a
+	xor a									; also clears carry
 	ld (sco_data+9),a
 	
 	pop bc
-	ld hl,#9
+	ld hl,#sco_data+9
 	sbc hl,bc
-	ld de,#sco_data
-	add hl,de
 	
 	ret
-

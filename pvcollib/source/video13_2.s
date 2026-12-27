@@ -40,14 +40,19 @@ vdpctrl     .equ    0xBF        ; VRAM control port / registers
 ;---------------------------------------------------------------------------------
 ; Here begin routines that can't be call from programs
 ;---------------------------------------------------------------------------------
-_vid13setwrt:
-    push    af
+_vid13setwrtc:                  ; VRAM write address = HL + coltab
+    ld      a,h
+    add     a,#(coltab >> 8)
+    jr      _vid13setwrt1
+_vid13setwrt:                   ; VRAM write address = HL
+    ld      a,h
+_vid13setwrt1:
+    ld      d,a
     ld      a,l
     out     (vdpctrl),a
-    ld      a,h
+    ld      a,d
     or      #0x40               ; bit 6 = write
     out     (vdpctrl),a
-    pop     af
     ret
 
 ;---------------------------------------------------------------------------------
@@ -64,6 +69,7 @@ _vdp_putareabmp:
     ld      h,9(ix)             ; HL' = source pattern pointer
     ld      e,10(ix)
     ld      d,11(ix)            ; DE' = source color pointer
+    ld      c,#vdpdata          ; C' = VRAM data port
     exx
  
 _cv_pa_rowloop:
@@ -73,8 +79,7 @@ _cv_pa_rowloop:
     add     a,a
     add     a,a
     ld      l,a
-    ld      a,5(ix)             ; current ytile
-    ld      h,a
+    ld      h,5(ix)             ; current ytile
  
     ld      b,6(ix)             ; B = column counter = w (tiles)
  
@@ -82,21 +87,15 @@ _cv_pa_colloop:
     ; ---- write 8 bytes of PATTERN for this tile ----
     call    _vid13setwrt               ; PATTBL=0x0000, address = HL directly
     exx
-    ld      c,#vdpdata
     ld      b,#8
     otir                        ; copy 8 bytes, HL' (pattern) advances
     exx
  
     ; ---- write 8 bytes of COLOR for the same tile ----
-    push    hl                  ; save tile address (pattern)
-    ld      de,#coltab
-    add     hl,de
-    call    _vid13setwrt                ; VRAM color address for this tile
-    pop     hl                  ; restore tile address
+    call    _vid13setwrtc               ; VRAM color address for this tile
  
     exx
     ex      de,hl               ; HL=colorPtr, DE=patternPtr(already advanced)
-    ld      c,#vdpdata
     ld      b,#8
     otir                        ; copy 8 bytes, HL (color) advances
     ex      de,hl               ; put back HL=patternPtr, DE=colorPtr(advanced)
@@ -108,13 +107,8 @@ _cv_pa_colloop:
     djnz    _cv_pa_colloop
  
     ; ---- next tile row ----
-    ld      a,5(ix)
-    inc     a
-    ld      5(ix),a             ; ytile++ (recycle stack location)
- 
-    ld      a,7(ix)
-    dec     a
-    ld      7(ix),a             ; h-- (recycle stack location)
+    inc     5(ix)               ; ytile++ (recycle stack location)
+    dec     7(ix)               ; h-- (recycle stack location)
     jr      nz,_cv_pa_rowloop
  
     pop     ix

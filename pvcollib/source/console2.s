@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -28,6 +28,7 @@
 	; global from this module
 	.globl _sys_utoa
 	.globl _sys_str
+	.globl utoa_hlde
 
     .area _DATA
 string_data:
@@ -39,20 +40,33 @@ string_data:
 ; Here begin routines that can't be call from programs
 ;---------------------------------------------------------------------------------
 count_sub1:
-    xor     a
-_scsp1:  
-    sbc     hl,bc
+    or      a
+    ld      a,#47 								; = ascii for number 0 - 1
+_scsp1:
     inc     a
+    sbc     hl,bc
     jr      nc,_scsp1
-    dec     a
     add     hl,bc
-    add     a,#48 								; = ascii for number 0
     ld      (de),a
     inc     de
     ret
 
 ;---------------------------------------------------------------------------------
 ; Here begin routines that can be call from programs
+;---------------------------------------------------------------------------------
+_sys_str:
+	pop	de
+	pop	hl
+	push	hl
+	push	de
+	ld	de,#string_data
+	call	utoa_hlde
+	inc	de
+	xor	a
+	ld	(de),a
+	ld	hl,#string_data
+	ret
+
 ;---------------------------------------------------------------------------------
 _sys_utoa:
     pop     bc
@@ -61,6 +75,7 @@ _sys_utoa:
     push    de
     push    hl
     push    bc
+utoa_hlde:
     ld      bc,#10000
     call    count_sub1
     ld      bc,#1000
@@ -73,25 +88,3 @@ _sys_utoa:
     add     a,#48 ;; = ascii for number 0
     ld      (de),a
     ret
-	
-;---------------------------------------------------------------------------------
-_sys_str:
-	pop	hl
-	pop	bc
-	push	bc
-	push	hl
-
-	ld	hl,#string_data
-	push	hl
-	push	bc
-	
-	call	_sys_utoa
-
-	pop	bc
-	pop	bc
-
-	xor	a
-	ld	(string_data+5),a
-	ld	hl,#string_data
-
-	ret

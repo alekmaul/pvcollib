@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -37,29 +37,22 @@
 ;---------------------------------------------------------------------------------
 _sys_pause:
 	ld	a,(0x73c4)
-	push	af									; keep vdp_reg #1 in stack
+	ld	c,a
+	ld	b,#1
+	push	bc									; keep vdp_reg #1 in stack
 	or	#0x20
 	ld	c,a
-	ld	b,#1
 	call	0x1fd9								; enable nmi to update joypad_1 and joypad_2
-	push	hl
-_csp1:		
+	ld	hl,#_joypad_2
+_csp1:
 	ld	a,(_joypad_1)
-	ld	h,a
-	ld	a,(_joypad_2)
-	or	h
+	or	(hl)
 	and	#0xf0
 	jr	nz,_csp1
-_csp2:		
+_csp2:
 	ld	a,(_joypad_1)
-	ld	h,a
-	ld	a,(_joypad_2)
-	or	h
+	or	(hl)
 	and	#0xf0
 	jr	z,_csp2
-	pop	hl
-	pop	af
-	ld	c,a
-	ld	b,#1
+	pop	bc
 	jp	0x1fd9									; set back the vdp_reg #1 value
-		

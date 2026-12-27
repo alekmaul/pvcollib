@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -27,8 +27,6 @@
 	; global from external entries / code
 	.globl _vdp_disablenmi
 	.globl _vdp_enablenmi
-	.globl _vdp_putvram
-	.globl _vdp_fillvram
 	
 	; global from this module
 	.globl _vdp_f18aok
@@ -55,38 +53,25 @@ _vdp_read2:
 
 	ld		a, h								; send MSB of address (delay needed before read)
 	out		(0xbf), a
-	nop											; (maybe overkill here, but this function doesn't need to be fast)
-	nop
-	nop
-	nop
+	push	hl									; delay (this function doesn't need to be fast)
+	pop		hl
 	nop
 
 	in		a, (0xbe)							; get the MSB (delay needed before next read)
-	ld		b, a
-	ld		c, #0x00							; shift up to MSB (could be optimized to a move, 1uS)
-	nop											; (maybe overkill here, but this function doesn't need to be fast)
-	nop
-	nop
+	ld		h, a
+	push	hl									; delay
+	pop		hl
 	nop
 	nop
 
-	in		a, (0xbe)							; ret |= 0x00be; get the LSB
-	ld		e, a
-	ld		d, #0x00
-	ld		a, c
-	or		a, e
+	in		a, (0xbe)							; get the LSB
 	ld		l, a
-	ld		a, b
-	or		a, d
-	ld		h, a
 	ret
 	
 ;---------------------------------------------------------------------------------
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _vdp_f18ainit:
-	push	af
-	
 	call	_vdp_disablenmi
 	ld		bc, #0x3280							; reset and lock F18A (or corrupt VDPR2 if 9928A)
 	call    0x1FD9								; vdp_out(50,0x80)
@@ -97,16 +82,10 @@ _vdp_f18ainit:
 	ld		bc, #0x391c							; repeat to unlock. This is the sequence that mustn't be interrupted
 	call    0x1FD9								; vdp_out(57,0x1c)
 
-	ld		hl, #0x000C							; we copy a little GPU program (9900 Asm) to the VDP and try to execute it. 
-	push 	hl									; if it's a TMS9928A, nothing will happen. Otherwise it will change a byte of
-	ld		hl, #_GPUTEST						; VDP RAM for us
-	push	hl
-	ld		hl, #0x1c00
-	push	hl									; VDPRAM_TEST_ADR 0x1c00  // if you change this, also change the test address in the GPU code (0x1c10)
-	call	_vdp_putvram						; put_vram(VDPRAM_TEST_ADR, GPUTEST, 10);
-	pop		af
-	pop		af
-	pop		af
+	ld		bc, #0x010C							; we copy a little GPU program (9900 Asm) to the VDP and try to execute it. 
+	ld		de, #0x1c00							; if it's a TMS9928A, nothing will happen. Otherwise it will change a byte of
+	ld		hl, #_GPUTEST						; VDP RAM for us (BIOS write vram of 12 bytes, B = 1 because C != 0)
+	call	0x1FDF								; VDPRAM_TEST_ADR 0x1c00  // if you change this, also change the test address in the GPU code (0x1c10)
 
 	ld		bc, #0x361c							; MSB in register 54
 	call    0x1FD9								; vdp_out(54, VDPRAM_TEST_ADR>>8)
@@ -114,32 +93,18 @@ _vdp_f18ainit:
 	ld		bc, #0x3700							; LSB in register 55 - GPU starts!
 	call    0x1FD9								; vdp_out(55, VDPRAM_TEST_ADR&0xff)
 
-	nop
-	nop
-	nop
-	nop
-	nop
+	push	hl									; let the GPU work
+	pop		hl
 	
 	ld		hl, #0x1c10
-	push	hl
 	call	_vdp_read2
-	pop		af
 
-	ld		a, l								; check if we have 0x1234
-	sub		a, #0x34
+	ld		de, #0x1234							; check if we have 0x1234
+	or		a
+	sbc		hl, de
+	ld		a, #0x00
 	jr		NZ,_vs182
-	ld		a, h
-	sub		a, #0x12
-	jr		NZ,_vs182
-
-	ld		hl,#_vdp_f18aok
-	ld		(hl), #0x01
-	jr		_vs184
-_vs182:	
-	ld		hl,#_vdp_f18aok
-	ld		(hl), #0x00
-_vs184:
-	call	_vdp_enablenmi
-
-	pop		af
-	ret
+	inc		a
+_vs182:
+	ld		(_vdp_f18aok), a
+	jp		_vdp_enablenmi

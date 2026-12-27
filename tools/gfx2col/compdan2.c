@@ -101,6 +101,85 @@ void dan2lzss(byte *data_src)
 	cleanup_optimals();
 }
 
+//---------------------------------------------------------------------------
+// DAN2 stream writer.
+// The DAN2 format differs from DAN1 : the stream starts with bits giving the
+// size of the biggest offsets (10 bits + number of leading 1s), and the biggest
+// offsets use that size instead of the fixed BIT_OFFSET4 of DAN1. The end
+// marker is 17 zero bits (no trailing bit). The DAN1 writer must not be used.
+extern void write_byte(byte value, byte *data_dest);
+extern void write_bit(int value, byte *data_dest);
+extern void write_bits(int value, int size, byte *data_dest);
+extern void write_elias_gamma(int value, byte *data_dest);
+
+static void dan2write_offset(int value, int option, byte *data_dest)
+{
+	value--;
+	if (value >= MAX_OFFSET3)
+	{
+		write_bit(1,data_dest);
+		value -= (MAX_OFFSET3);
+		write_bits((value >> 8), DAN2BIT_OFFSET4 - 8,data_dest);
+		write_byte((unsigned char) (value & 0x000000ff),data_dest);
+	}
+	else if (value >= MAX_OFFSET2)
+	{
+		if (option > 2) write_bit(0,data_dest);
+		write_bit(1,data_dest);
+		value -= (MAX_OFFSET2);
+		write_byte((unsigned char) (value & 0x000000ff),data_dest);
+	}
+	else if (value >= MAX_OFFSET1)
+	{
+		if (option > 2) write_bit(0,data_dest);
+		if (option > 1) write_bit(0,data_dest);
+		write_bit(1,data_dest);
+		value -= MAX_OFFSET1;
+		write_bits(value, BIT_OFFSET2,data_dest);
+	}
+	else
+	{
+		if (option > 2) write_bit(0,data_dest);
+		if (option > 1) write_bit(0,data_dest);
+		write_bit(0,data_dest);
+		write_bits(value, BIT_OFFSET1,data_dest);
+	}
+}
+
+static void dan2write_lz(byte *data_src, byte *data_dest)
+{
+	int i;
+	int index;
+
+	// SIZE OF THE BIGGEST OFFSETS : (DAN2BIT_OFFSET4 - DAN2BIT_OFFSET4_MIN) bits at 1, then a 0
+	write_bits(0xFE, DAN2BIT_OFFSET4 - DAN2BIT_OFFSET4_MIN + 1,data_dest);
+
+	// FIRST IS LITERAL
+	write_byte(data_src[0],data_dest);
+	for (i = 1;i < index_src;i++)
+	{
+		if (optimals[i].len > 0)
+		{
+			index = i - optimals[i].len + 1;
+			if (optimals[i].offset == 0)
+			{
+				write_bit(1,data_dest);
+				write_byte(data_src[index],data_dest);
+			}
+			else
+			{
+				write_bit(0,data_dest);
+				write_elias_gamma(optimals[i].len,data_dest);
+				dan2write_offset(optimals[i].offset, optimals[i].len,data_dest);
+			}
+		}
+	}
+
+	// END MARKER : 17 BITS AT 0
+	write_bit(0,data_dest);
+	write_bits(0, 16,data_dest);
+}
+
 int dan2Compress(byte *src,byte *dst,int n)
 {
     size_t count;
@@ -122,7 +201,7 @@ int dan2Compress(byte *src,byte *dst,int n)
     rle_ntimes = 0;
     bRLEDATA = 0;
     bit_mask = 0;
-    write_lz(src, dst);
+    dan2write_lz(src, dst);
 
     // compute ratio
 	//index_dest = optimals[n-1].bits += 1 + 16 + 1 + 7;

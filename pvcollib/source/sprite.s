@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -24,7 +24,6 @@
 	.module pvclsprite
 	
 	; global from external entries / code
-	.globl	_vdp_putvram
 	
 	; global from this module
 	.globl _spr_enable
@@ -53,34 +52,18 @@ _sprites::
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _spr_clear:
-	ld		c,#0x00      
-
+	ld		hl,#_sprites
+	ld		de,#4						; 4 bytes per sprite definition
+	ld		b,#32
 spcv0:
-	ld		de,#_sprites 
-	ld		l,c        
-	ld		h,#0x00      
-	add		hl,hl      
-	add		hl,hl      					; c*4 because of sprite definition
-	add		hl,de      
 	ld		(hl),#0xCF					; SPHIDE
-	inc		c          
-	ld		a,c        
-	sub		#0x20        
-	jr		c,spcv0    
-	
-	ld		hl,#0x80		   			; MAXSPRITE4
-	push	hl         
-	ld		hl,#_sprites 				; adr sprites
-	push	hl         
-	ld		hl,#0x1f00  				; sprgen
-	push	hl         
-	call	_vdp_putvram				; put really sprites on vram
-	ld		hl,#0x0006   
-	add		hl,sp      
-	ld		sp,hl     
- 
-	ld 		hl,#_spr_odd  
-	ld		(hl),#0x00   
-	
-	ret               
+	add		hl,de
+	djnz	spcv0
 
+	xor		a
+	ld		(_spr_odd),a
+	
+	ld		bc,#0x0180   				; MAXSPRITE4 (0x80 bytes, with the high byte patch of vdp_putvram)
+	ld		de,#0x1f00  				; sprgen
+	ld		hl,#_sprites 				; adr sprites
+	jp		0x1fdf						; put really sprites on vram (BIOS write vram)

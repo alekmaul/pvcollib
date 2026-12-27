@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -57,10 +57,8 @@ _vdp_f18asetpalette:
 	out		(0xBF),a
 	ld		a, #0xaf									; 10101111	write to reg 0x2F
 	out		(0xBF),a
-	nop
-	nop
-	nop
-	nop
+	push	hl											; delay
+	pop		hl
 	nop
 	
 vfsp1:
@@ -80,12 +78,8 @@ vfsp1:
 	out		(0xBF),a
 	ld		a, #0xaf
 	out		(0xBF),a									; write to reg 0x2F
-	nop
-	nop
-	nop
-	nop
+	push	hl											; delay
+	pop		hl
 	nop
 
-	call	_vdp_enablenmi
-
-	ret
+	jp		_vdp_enablenmi

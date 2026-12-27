@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -46,42 +46,39 @@ _vdp_duplicatevram:
 	ld      c,#0x80    			  ; vdp_out(1,c0h)
 	call    0x1FD9       		  ; BLACK OUT NO INTERUPT 
 
-	ld      hl,(0x73F8)
+	ld      de,(0x73F8)
 	ld      b,#128
 
 loop_nbr:
 	push    bc
     
-	ld      a,l
+	ld      a,e
 	out     (0xBF),a
-	ld      a,h
+	ld      a,d
 	out     (0xBF),a
-	push    hl
     
 	ld      bc,#0x20BE
 	ld      hl,#_buffer32
 	inir
     
-	pop     hl
-	ld      de,#0x4800
-	add     hl,de
-	ld      a,l
+	ld      a,e
 	out     (0xBF),a
-	ld      a,h
+	ld      a,d
+	add     a,#0x48					; write address = read address + 0x800 (+ 0x4000 for write mode)
 	out     (0xBF),a
-	ld      de,#0xB820
-	add     hl,de
-	push    hl
     
-	ld      bc,#0x20BE
+	ld      b,#0x20
 	ld      hl,#_buffer32
 	otir
     
-	pop     hl
+	ld      a,e						; next 32 bytes
+	add     a,#0x20
+	ld      e,a
+	jr      nc,loop_nbr1
+	inc     d
+loop_nbr1:
 	pop     bc
 	djnz    loop_nbr
     
 	pop     bc
-	call    0x1FD9
-    
-	ret
+	jp      0x1FD9

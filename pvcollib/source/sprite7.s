@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -40,69 +40,39 @@
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _spr_getentry30r:
-	ld		iy,#_spr_odd  
-	ld		a,0(iy) 
+	ld		hl,#_spr_odd  
+	ld		a,(hl)
 	add		a,#0x02      
-	ld		0(iy),a 
-	ld		a,0(iy) 
-	sub		#0x20        
+	cp		#0x20        
 	jr		c,spf30rv0    
-	ld		0(iy),#0x00 
-
+	xor		a
 spf30rv0:
-	ld		hl,#_spr_odd  
-	ld		c,(hl)     
-	ld		e,c        
+	ld		(hl),a
 
+	ld		c,a							; search a free sprite from _spr_odd to the end, then from 0
+	ld		l,a        
+	ld		h,#0x00      
+	add		hl,hl      
+	add		hl,hl      
+	ld		de,#_sprites 
+	add		hl,de      
+	ld		de,#4
+	ld		b,#32
 spf30rv3:
-	ld		a,e        
-	sub		#0x20        
-	jr		nc,spf30rv4
-	ld		l,e        
-	ld		h,#0x00      
-	add		hl,hl      
-	add		hl,hl      
-	push	de         
-	ld		de,#_sprites 
-	add		hl,de      
-	pop		de         
 	ld		a,(hl)     
-	sub		#0xf0							; spr hide ?
+	cp		#0xf0						; spr hide ?
+	jr		z,spf30rv5
+	add		hl,de
+	inc		c          
+	ld		a,c
+	cp		#0x20
 	jr		nz,spf30rv2
-
-	ld		l,c        
-	ret               
-
+	ld		c,#0x00
+	ld		hl,#_sprites
 spf30rv2:
-	inc		e          
-	ld		c,e        
-	jr		spf30rv3
-    
-spf30rv4:
-	ld     bc,#0 							; _HEADER0 
-spf30rv7:
-	ld		hl,#_spr_odd  
-	ld		a,b        
-	sub		(hl)       
-	jr		nc,spf30rv5
-	ld		l,b        
-	ld		h,#0x00      
-	add		hl,hl      
-	add		hl,hl      
-	ld		de,#_sprites 
-	add		hl,de      
-	ld		a,(hl)     
-	sub		#0xf0							; spr hide ?
-	jr		nz,spf30rv6
-	ld		l,c        
-	ret            
-   
-spf30rv6:
-	inc		b          
-	ld		c,b        
-	jr		spf30rv7
+	djnz	spf30rv3
 
+	ld		c,#0xff      
 spf30rv5:
-	ld		l,#0xff      
-
+	ld		l,c        
 	ret       

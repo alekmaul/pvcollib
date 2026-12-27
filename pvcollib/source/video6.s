@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -33,17 +33,14 @@
 ;---------------------------------------------------------------------------------
 ; Here begin routines that can't be call from programs
 ;---------------------------------------------------------------------------------
-writevdpreg1:
-	ld      c,a
-	ld      b,#1
-	jp      0x1fd9
-	
+
 ;---------------------------------------------------------------------------------
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _vdp_enablenmi:
 	ld      a,(#0x73c4)
 	or      #0x20
-	call    writevdpreg1
+	ld      c,a
+	ld      b,#1
+	call    0x1fd9
 	jp      0x1fdc
-	

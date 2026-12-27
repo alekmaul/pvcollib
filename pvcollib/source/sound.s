@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -45,12 +45,9 @@ _snd_startplay:
     push    de
     push    bc
     push    ix
-    push    iy
 
     ld      b,e
     call	0x1ff1
 
-    pop     iy
     pop     ix
     ret
-

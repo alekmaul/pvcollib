@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -38,21 +38,16 @@
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _vdp_fillvram: 
-	exx
-	pop     hl
-	exx
+	pop     af
 	pop     hl
 	pop     bc
 	pop     de
 	push    de
 	push    bc
 	push    hl
-	exx
-	push    hl
-	exx
+	push    af
 	ld      d,e
 	ld      e,b
 	ld      a,c
 	jp      0x1f82
 
-	

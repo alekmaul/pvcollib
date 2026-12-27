@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -41,35 +41,30 @@
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _spr_update:
-	ld		a,(_spr_order)  
-	bit		0,a        
-	jr		nz,spwv0
-	set		0,a        
-	ld		(_spr_order),a  
+	ld		hl,#_spr_order
+	ld		a,(hl)
+	xor		#1							; toggle the order of sprites
+	ld		(hl),a
 	di                
 	xor		a          
-	out		(#0xbf),a    							; 00000000 -> lower value of address
+	out		(#0xbf),a    				; 00000000 -> lower value of address
 	ld		a,#0x5f      
-	out		(#0xbf),a    							; 01011111 -> 0xBF Write data to 0x1F 00
+	out		(#0xbf),a    				; 01011111 -> 0xBF Write data to 0x1F 00
 	ei                
+	bit		0,(hl)
+	jr		z,spwv0
+
 	ld		hl,#_sprites 
-	ld		bc,#0x80be   							; write 4*32 data
+	ld		bc,#0x80be   				; write 4*32 data
 	di                
 	otir              
 	ei                
 	ret               
 	
 spwv0:   
-	res		0,a        
-	ld		(_spr_order),a  
-	di                
-	xor		a          
-	out		(#0xbf),a    
-	ld		a,#0x5f
-	out		(#0xbf),a    
-	ei                
 	ld		hl,#_sprites+124
-	ld		c,#32      
+	ld		de,#-7						; back to the previous sprite
+	ld		b,#32      
 spwv1:
 	di                
 	ld		a,(hl)     
@@ -84,17 +79,7 @@ spwv1:
 	ld		a,(hl)     
 	out		(#0xbe),a    
 	ei                
-	dec    hl         
-	dec    hl         
-	dec    hl  
-       
-	dec    hl         
-	dec    hl         
-	dec    hl         
-	dec    hl         
-	dec    c          
-	xor    a          
-	cp     c          
-	jr     nz,spwv1
+	add		hl,de
+	djnz	spwv1
 
 	ret    

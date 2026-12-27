@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -24,7 +24,7 @@
 	.module pvclvideo19
 	
 	; global from external entries / code
-	.globl _sys_strlen
+	.globl strlen_hl
 	.globl calcoffset
 	
 	; global from this module
@@ -48,14 +48,11 @@ _vdp_putstring:
 	push    de
 	push    bc
 
-	push    de
 	push    hl
-		
-	call	_sys_strlen
+	call	strlen_hl					; keeps de
 
 	ld	b,#0
 	ld	c,l								; bc = count
 	pop     hl							; hl = pointer
-	pop     de   						; de = offset
 	ld      a,c
 	jp      0x1FdF

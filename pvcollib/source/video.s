@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -40,12 +40,7 @@
 ;---------------------------------------------------------------------------------
 ; WARNING : IT DOES USE DIRECT IO PORT VALUE
 _vdp_setmode1txt:
-	push    af
-	push    bc
-	push    de
-	push    hl
 	push    ix
-	push    iy
 	ld      a,(0x73c3)					; _get_reg_0
 	and     #0xFD       				; reset M3
 	ld      c,a

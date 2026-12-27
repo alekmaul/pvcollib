@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -41,18 +41,14 @@
 ; Here begin routines that can be call from programs
 ;---------------------------------------------------------------------------------
 _vdp_f18asetpaletteentry:
-    exx
-    pop     hl
-    exx
+    pop     af
     pop     de											; data 
     pop     hl											; entry
     pop     bc                                          ; count
     push    bc
     push    hl
     push    de
-    exx
-    push    hl
-    exx
+    push    af
 
 	ld 		b,c											; to have the right counter
 	push 	bc											; because not preserved in nmi fonc
@@ -64,10 +60,8 @@ _vdp_f18asetpaletteentry:
 	out		(0xBF),a
 	ld		a, #0xaf									; 10101111	write to reg 0x2F
 	out		(0xBF),a
-	nop
-	nop
-	nop
-	nop
+	push	hl											; delay
+	pop		hl
 	nop
 	
 vfsp1:
@@ -87,12 +81,8 @@ vfsp1:
 	out		(0xBF),a
 	ld		a, #0xaf
 	out		(0xBF),a									; write to reg 0x2F
-	nop
-	nop
-	nop
-	nop
+	push	hl											; delay
+	pop		hl
 	nop
 
-	call	_vdp_enablenmi
-
-	ret
+	jp		_vdp_enablenmi

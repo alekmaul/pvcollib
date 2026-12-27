@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -40,12 +40,7 @@
 ;---------------------------------------------------------------------------------
 ; WARNING : IT DOES USE DIRECT IO PORT VALUE
 _vdp_setmode2txt:
-	push    af
-	push    bc
-	push    de
-	push    hl
 	push    ix
-	push    iy
 	
 	ld      a,(0x73C4)					; 73C4 -> Copy of VDP1
 	and		#0xA7                     	; blank screen, reset M1 & M2 10100111 -> 10000010

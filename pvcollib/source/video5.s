@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -46,14 +46,15 @@ _vdp_waitvblank:
 	ld      a,(#0x73c4)       ; check if NMI enabled
 	and     #0x20
 	jr      z,vwvb3
+	ld      hl,#_nmi_flag
 vwvb1:              
 	ld      a,e             ; NMI enabled, check _nmi_flag
 	or      d
 	ret     z
 	xor     a
-	ld      (_nmi_flag),a
+	ld      (hl),a
 vwvb2:      
-	ld      a,(_nmi_flag)
+	ld      a,(hl)
 	or      a
 	jr      z,vwvb2
 	dec     de

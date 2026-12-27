@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -40,12 +40,7 @@
 ;---------------------------------------------------------------------------------
 ;WARNING : IT DOES USE DIRECT IO PORT VALUE
 _vdp_setmode2bmp:
-	push    af
-	push    bc
-	push    de
-	push    hl
 	push    ix
-	push    iy
 	
 	ld      a,(0x73C4)					; 73C4 -> Copy of VDP1
 	and		#0xA7             	 	    ; blank screen, reset M1 & M2
@@ -68,8 +63,7 @@ _vdp_setmode2bmp:
 
 	xor     a
 	out		(0xBF),a
-	ld      a,#0x18
-	set     6,a
+	ld      a,#0x58						; 0x18 | 0x40
 	out		(0xBF),a
 	ld      d,#3
 vsm2b1:
@@ -82,4 +76,3 @@ vsm2b2:
 	dec     d
 	jr      nz,vsm2b1
 	jp      default_setmode2
-

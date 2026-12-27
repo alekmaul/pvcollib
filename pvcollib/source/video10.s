@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -32,7 +32,6 @@
 	.globl _spr_enable
 	.globl _vdp_waitvblank
     .globl _no_nmi
-	.globl _vdp_f18aok
 
 	; global from this module
 	.globl _vdp_enablescr
@@ -45,18 +44,13 @@
 ;---------------------------------------------------------------------------------
 _vdp_enablescr:
 	call 	_vdp_enablevdp
-    push    hl
     ld      hl,#_no_nmi
     res     0,(hl)
-    call    _vdp_enablenmi
-	ld		hl,#_spr_enable
-	ld		(hl),#00   
-    pop     hl
-
-	ret
+	xor		a
+	ld		(_spr_enable),a
+    jp      _vdp_enablenmi
 	
 _vdp_disablescr:
-	push	hl
 	ld 		hl,#1
 	push	hl
 	call 	_vdp_waitvblank
@@ -65,9 +59,6 @@ _vdp_disablescr:
 	call 	_vdp_disablevdp
     ld      hl,#_no_nmi
     set     0,(hl)
-   	call 	_vdp_disablenmi
-	ld		hl,#_spr_enable
-	ld		(hl),#00   
-    pop     hl
-
-	ret
+	xor		a
+	ld		(_spr_enable),a
+   	jp 		_vdp_disablenmi

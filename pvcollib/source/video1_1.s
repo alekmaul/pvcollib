@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2020
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -49,6 +49,7 @@ _vdp_dan22vram:
     push    bc
 
 	call	vdpwrite
+	res	6,d						; vdpwrite leaves bit 6 set in DE
 
 	ld		a, #0x80					; Init. Read bits
 
@@ -91,7 +92,7 @@ dan2_eliasgamma_0:
 	call	getbitdan					; check next bit
 	jr		c, dan2_eliasgamma_value
 	bit		4,b
-	jr		dan2_eliasgamma_0
+	jr		z,dan2_eliasgamma_0
 										; exit
 	pop	de
 	pop	ix
@@ -103,8 +104,8 @@ dan2_eliasgamma_value_loop:
 
 dan2_eliasgamma_value:
 	djnz		dan2_eliasgamma_value_loop
-	push	de
-	pop		bc							; BC = LENGTH
+	ld		b,d
+	ld		c,e							; BC = LENGTH
 
     ; Get Offset value
 	ld		d, #0x00					; Reset Offset to #0x0000

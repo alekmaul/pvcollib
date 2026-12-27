@@ -1,6 +1,6 @@
 ;---------------------------------------------------------------------------------
 ;
-;	Copyright (C) 2018-2019
+;	Copyright (C) 2018-2026
 ;		Alekmaul 
 ;
 ;	This software is provided 'as-is', without any express or implied
@@ -41,67 +41,46 @@
 ;---------------------------------------------------------------------------------
 _sys_scocmp:
 	pop bc
-	pop de
-	pop hl
+	pop de									; de = sco1
+	pop hl									; hl = sco2
 	push hl
 	push de
 	push bc
-	
-	push hl
-	push de
-	
-	inc hl
-	inc hl
-	ld c,(hl)
-	inc hl
-	ld b,(hl)
-
-	ex de,hl
 
 	inc hl
 	inc hl
-	ld a,(hl)
 	inc hl
-	ld h,(hl)
-	ld l,a
-	
-	or a
-	sbc hl,bc
-	
+	inc de
+	inc de
+	inc de									; compare high word, most significant byte first
+	ld a,(de)
+	cp (hl)
 	jr c,_sclow1
 	jr nz,_sclow2
-	
-	pop de
-	pop hl
-	push hl
-	push de
-	
-	ld c,(hl)
-	inc hl
-	ld b,(hl)
-
-	ex de,hl
-
-	ld a,(hl)
-	inc hl
-	ld h,(hl)
-	ld l,a
-	
-	sbc hl,bc
-	
+	dec de
+	dec hl
+	ld a,(de)
+	cp (hl)
 	jr c,_sclow1
+	jr nz,_sclow2
+
+	dec de									; high words are equal, compare low word
+	dec hl
+	ld a,(de)
+	cp (hl)
 	jr nz,_sclow1
-	
+	dec de
+	dec hl
+	ld a,(de)
+	cp (hl)
+	jr nz,_sclow1
+
 	ld hl,#0x00FF
-	jr _sclow3
-	
+	ret
+
 _sclow2:
 	ld hl,#0x0000
-	jr _sclow3
+	ret
 _sclow1:
 	ld hl,#0x0001
-_sclow3:
-	pop bc
-	pop bc
 	ret
-				
